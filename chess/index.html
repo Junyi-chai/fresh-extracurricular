@@ -1507,6 +1507,10 @@ body.app main>.view.on>.wrap,main>section.view.on>.wrap{animation-name:viewIn2}
 .topbar>.brand small.ver,.brand small.ver{display:inline-block!important;white-space:nowrap}
 .brand small:not(.ver){display:none!important}
 .brand{gap:.5rem}
+/* mobile settings menu stays inside the screen */
+html{overflow-x:clip}
+@media (max-width:820px){.ng.set .ng-menu{position:fixed;top:58px;left:10px;right:10px;width:auto;min-width:0;max-width:none}}
+.excard .meta .num{position:static;padding:.12rem .45rem;border-radius:.45rem;background:var(--brand);color:var(--lime);font-size:.7rem;font-weight:900;box-shadow:none;backdrop-filter:none}
 </style>
 <script src="https://gisfresh.me/fresh-back.js" defer></script>
 </head>
@@ -1527,7 +1531,7 @@ body.app main>.view.on>.wrap,main>section.view.on>.wrap{animation-name:viewIn2}
   <nav class="topbar">
     <button class="hdr-back" id="hdrBack" type="button" aria-label="Back" title="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <a class="brand" href="#home" aria-label="Capture Learn home"><img class="brand-logo" src="data:image/png;base64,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" alt="" width="34" height="34">
-      <span>Cap<b>ture</b></span><small class="ver" title="Capture version 1.1">v1.1</small><small>LEARN</small>
+      <span>Cap<b>ture</b></span><small class="ver" title="Capture version 1.1.2">v1.1.2</small><small>LEARN</small>
     </a>
     <a href="#play" data-nav="play"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.2" r="3.2" fill="currentColor"/><path d="M9.2 10.4h5.6l-.9 5H10.1zM6.5 21h11l-1.6-4.6H8.1z" fill="currentColor"/></svg><span>Play</span></a>
     <div class="ng" id="ngLearn"><button class="ng-btn" type="button" aria-haspopup="true" aria-expanded="false"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v14.5H6.5A2.5 2.5 0 0 0 4 20zm0 14.5a2.5 2.5 0 0 0 2.5 2H20v-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Learn</span> <i aria-hidden="true">▾</i></button>
@@ -7988,7 +7992,7 @@ const WINS=[
   {cat:'black',hash:'black-openings',title:'Black openings',path:'Play the Black pieces',blurb:'Sicilian, Nimzo-Indian, Grünfeld and more. Learn the replies that fight back.',tint:'#f6e4cf',pv:['sicilian','nimzo','grunfeld','caro','dragon','slav']},
   {cat:'endgames',hash:'endgames',title:'Endgames',path:'Finish what you started',blurb:'Opposition, the rule of the square, Lucena and Philidor: the endgames every player needs.',tint:'#dfe9f2',pv:['eg-lucena','eg-breakthrough','eg-opposition','eg-square','eg-rookmate','eg-philidor']},
   {cat:'tactics',hash:'tactics',title:'Tactics',path:'Spot the winning pattern',blurb:'Forks, pins, skewers and mating patterns, shown move by move with arrows.',tint:'#e6e4f8',pv:['fork','skewer','pin','smothered','discovered','backrank']},
-  {cat:'puzzles',hash:'puzzles',title:'Puzzles',path:'Famous moments',blurb:'Famous combinations from World Championship and grandmaster games, plus over a hundred mates to find.',tint:'#e4eeb2',pv:['pz-fischer-spassky','pz-kasparov-topalov','pz-byrne-fischer','pz-botvinnik-capablanca','pz-immortal','pz-reti-tartakower']},
+  {cat:'puzzles',hash:'puzzles',title:'Puzzles',path:'Famous moments',blurb:'Famous combinations from World Championship and grandmaster games, plus well over a hundred mates to find, from real games and composed positions.',tint:'#e4eeb2',pv:['pz-fischer-spassky','pz-kasparov-topalov','pz-byrne-fischer','pz-botvinnik-capablanca','pz-immortal','pz-reti-tartakower']},
   {cat:'exercises',hash:'exercises',title:'Exercises',path:'Solve it on your own',blurb:'Puzzles on their own pages. No arrows: find the move, then check your answer.',tint:'#f5e4e8',pv:['ex-arabian','ex-philidor','ex-fork','ex-scholar','ex-ladder','ex-skewer']}
 ];
 function renderCourse(){
@@ -8082,7 +8086,7 @@ $('wins').addEventListener('click',e=>{const b=e.target.closest('[data-lesson]')
 let exFilter='All', hubCat='exercises';
 const HUB_TEXT={exercises:['Exercises','No arrows. <em>Find</em> the move.','Every puzzle has its own page. Pick one, find the winning move, and Hint is there if you get stuck: first the piece, then the arrow.'],
   gmendgames:['GM endgames','Finish like a <em>grandmaster</em>.','Famous endgames from world champions and grandmasters, plus the classic studies every strong player knows. Each is rated from one star (spot the idea) to five stars (deep technique). Play the grandmaster\'s moves; Hint is there if you get stuck.'],
-  puzzles:['Puzzles','Famous <em>moments</em> &amp; mates.','Famous combinations from World Championship and grandmaster games, plus forced mates found in real game positions. Find the move, then play out the rest.']};
+  puzzles:['Puzzles','Famous <em>moments</em> &amp; mates.','Famous combinations from World Championship and grandmaster games, plus forced mates from real games and composed positions. Find the move, then play out the rest.']};
 function renderHub(cat){
   if(cat&&cat!==hubCat){ hubCat=cat; exFilter='All'; }
   const [eb,tt,sb]=HUB_TEXT[hubCat]; $('hubEyebrow').textContent=eb; $('hubTitle').innerHTML=tt; $('hubSub').textContent=sb;
@@ -8092,8 +8096,8 @@ function renderHub(cat){
   $('exDone').textContent=`${d} of ${all.length} solved`; $('exBarFill').style.width=Math.round(d/all.length*100)+'%';
   $('exGrid').innerHTML=all.map((l,i)=>({l,i})).filter(x=>exFilter==='All'||x.l.level===exFilter).map(({l,i})=>{
     const st=parseFEN(l.fen);
-    return `<a class="excard" href="#${l.id}" style="animation-delay:${Math.min(i,10)*.04}s"><div class="mini">${miniBoard(st,l.side==='b',null,null)}<span class="num">#${i+1}</span></div>
-      <h3>${l.title}</h3>${l.event?`<p class="ev">${l.event}</p>`:''}<div class="meta"><span class="tag p">${l.level}</span><span>${st.turn==='w'?'White':'Black'} to play</span><span class="done">${done.includes(l.id)?'✓ Solved':''}</span></div></a>`;}).join('');
+    return `<a class="excard" href="#${l.id}" style="animation-delay:${Math.min(i,10)*.04}s"><div class="mini">${miniBoard(st,l.side==='b',null,null)}</div>
+      <h3>${l.title}</h3>${l.event?`<p class="ev">${l.event}</p>`:''}<div class="meta"><span class="num">#${i+1}</span><span class="tag p">${l.level}</span><span>${st.turn==='w'?'White':'Black'} to play</span><span class="done">${done.includes(l.id)?'✓ Solved':''}</span></div></a>`;}).join('');
 }
 $('exFilter').addEventListener('click',e=>{const b=e.target.closest('[data-lv]'); if(b){exFilter=b.dataset.lv; renderHub();}});
 /* ---------- sounds: synthesized wood, felt and bells (no audio files) ---------- */
@@ -8436,9 +8440,20 @@ const rtSave=o=>{ try{ localStorage.setItem(RT_KEY,JSON.stringify(o)); }catch(e)
 const ACC_ELO=[[0,150],[30,300],[50,600],[60,850],[70,1150],[78,1400],[85,1700],[90,2000],[95,2350],[99,2700],[100,2850]];
 const accToElo=a=>{ for(let i=1;i<ACC_ELO.length;i++) if(a<=ACC_ELO[i][0]){ const [x0,y0]=ACC_ELO[i-1],[x1,y1]=ACC_ELO[i]; return Math.round(y0+(y1-y0)*(a-x0)/(x1-x0)); } return 2850; };
 function rtCompute(o,{acc,kind,opp,hints}){
-  const R=o.r, K=o.games<10?40:24, S=kind==='win'?1:kind==='draw'?.5:0, E=1/(1+Math.pow(10,(opp-R)/400));
-  const perf=accToElo(acc), dRes=K*(S-E), dAcc=Math.max(-K*.75,Math.min(K*.75,(perf-R)*.1));
-  let d=Math.round(.5*dRes+dAcc-Math.min(10,hints*3)); d=Math.max(-60,Math.min(60,d));
+  /* balanced rating change: how well you played (accuracy) decides most of it, the result and the opponent's strength adjust it.
+     A clearly poor game can never raise your rating, and a low rating climbs faster than a high one. */
+  const R=o.r, prov=o.games<10, S=kind==='win'?1:kind==='draw'?.5:0, E=1/(1+Math.pow(10,(opp-R)/400));
+  const perf=accToElo(acc), gap=perf-R;
+  const base=Math.max(-45,Math.min(45,gap*(prov?.16:.12)));          // accuracy: playing above your rating lifts it, below drags it down
+  const res=(prov?40:24)*(S-E)*.4;                                   // result against this opponent
+  let d=base+res-Math.min(10,hints*3);
+  if(d>0){ d*=Math.max(.25,Math.min(1,1-(R-opp)/700));              // beating much weaker opponents earns less
+           if(R<1200) d*=1+(1200-R)/800; }                           // low ratings climb faster (up to x2 at the very bottom)
+  else if(d<0){ d*=Math.max(.45,Math.min(1,1-(opp-R)/900));         // losing to much stronger opponents costs less
+           if(R<600) d*=Math.max(.5,R/600); }                        // and a very low rating drops more gently
+  if(gap<-100) d=Math.min(d,-Math.max(2,Math.round(-gap*.03)));      // a clearly poor game never raises your rating
+  if(kind==='loss') d=Math.min(d,acc>=85?3:0);                       // a loss only gains something after a near-perfect game
+  d=Math.round(d); d=Math.max(-60,Math.min(60,d));
   return {d,perf,E}; }
 function rtCard(){
   const o=rtLoad(), h=o.hist.slice(-20), el=$('rtCard'); if(!el) return;
@@ -9420,7 +9435,7 @@ const HUB_INFO={
   white:{eyebrow:'Play the White pieces',title:'White <em>openings</em>',blurb:'From the Italian to the Catalan, plus attacking gambits. Pick an opening and start learning.'},
   black:{eyebrow:'Play the Black pieces',title:'Black <em>openings</em>',blurb:'The Sicilian, French, Caro-Kann, King\'s Indian and more. Learn the replies that fight back against everything White tries.'},
   tactics:{eyebrow:'Spot the winning pattern',title:'<em>Tactics</em>',blurb:'Forks, pins, skewers and the classic mating nets. Each pattern is a short lesson you play out on the board.'},
-  endgames:{eyebrow:'Finish what you started',title:'<em>Endgames</em>',blurb:'Opposition, the rule of the square, Lucena and Philidor. The positions every player needs to win, or save, the last part of the game.'},
+  endgames:{eyebrow:'Finish what you started',title:'<em>Endgames</em>',blurb:'Opposition, the rule of the square, Lucena and Philidor, plus queen and rook mates. The positions every player needs to win, or save, the last part of the game.'},
   beginner:{eyebrow:'Start here',title:'Beginner <em>course</em>',blurb:'Learn chess from zero: how each piece moves, check, castling and your first checkmates.'}
 };
 let chFilter='all', chQuery='', chAnim=null;
