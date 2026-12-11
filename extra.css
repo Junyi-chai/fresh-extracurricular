@@ -169,3 +169,64 @@
   .xc *, .xc *::before, .xc *::after { animation: none !important; transition: none !important; }
   .xc-js .xc-rise { opacity: 1; translate: 0 0; }
 }
+
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("five-in-a-row/fonts/noto-serif-sc-title.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+4E94, U+5B50, U+68CB;
+}
+
+/* The still board uses the game's ink-and-bamboo palette. */
+.xc-five-film { display: grid; place-items: center; background: #f3e9d6; }
+.xc-five-feature { margin-top: clamp(2rem, 4vw, 3.4rem); }
+.xc-five-feature .xc-five-name {
+  display: inline-block;
+  margin: 0 0 .75rem;
+  padding: .2rem .45rem;
+  border: 1px solid currentColor;
+  color: #922f25;
+  font: 600 1rem/1.35 "Noto Serif SC", "Songti SC", serif;
+}
+.xc-five-film .xc-rec { background: #922f25; animation: none; }
+.xc-five-preview {
+  position: relative;
+  width: min(78%, 390px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #805f3dcc;
+  background: #e9cb94;
+  box-shadow: 0 4px 0 #9e7452, 0 14px 28px -21px #30261d66;
+}
+.xc-five-lines {
+  position: absolute;
+  inset: 8%;
+  background-image:
+    linear-gradient(to right, #55402a9c 1px, transparent 1px),
+    linear-gradient(to bottom, #55402a9c 1px, transparent 1px);
+  background-size: 10% 10%;
+}
+.xc-five-lines::after {
+  position: absolute;
+  inset: 0;
+  border-right: 1px solid #55402a9c;
+  border-bottom: 1px solid #55402a9c;
+  content: '';
+}
+.xc-preview-stone {
+  position: absolute;
+  z-index: 1;
+  width: 7.2%;
+  aspect-ratio: 1;
+  border: 1px solid #39322b;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 27%, #685f54 0 9%, #37302a 30%, #1d1b18 72%);
+  box-shadow: 0 1px 2px #231a1355;
+}
+.stone-one { left: 21.2%; top: 71.6%; }
+.stone-two { left: 29.6%; top: 63.2%; }
+.stone-three { left: 38%; top: 54.8%; }
+.stone-four { left: 46.4%; top: 46.4%; }
+.stone-five { left: 54.8%; top: 38%; }

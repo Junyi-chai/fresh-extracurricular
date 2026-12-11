@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Solve six five-in-a-row positions: finish a line, stop a threat, or create a fork.">
+  <meta name="theme-color" content="#f5eee0">
+  <title>五子棋 · Tactics Puzzles | Fresh</title>
+  <link rel="icon" href="../assets/fresh.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/bodoni-moda-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/noto-serif-sc-title.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../game.css?v=2">
+  <link rel="stylesheet" href="../board.css?v=1">
+  <script defer id="fresh-five-bootstrap" src="../bootstrap.js"></script>
+</head>
+<body class="five-game" data-mode="puzzles">
+  <a class="skip" href="#main">Skip to game</a>
+  <header class="site-masthead">
+    <div class="site-nav">
+      <a class="fresh-mark" href="https://gisfresh.me/" aria-label="Fresh homepage"><img src="../assets/fresh-bright.svg" width="28" height="28" alt=""></a>
+      <a class="site-label" href="../../" data-file-href="../../index.html">Fresh <span>/</span> Play</a>
+      <nav class="route-nav" aria-label="Game modes">
+        <a href="../" data-file-href="../index.html" data-mode-link="computer">Computer</a>
+        <a href="../friend/" data-file-href="../friend/index.html" data-mode-link="friend">Friend</a>
+        <a href="./" data-file-href="index.html" data-mode-link="puzzles" aria-current="page">Puzzles</a>
+      </nav>
+      <a class="back-link" href="../../" data-file-href="../../index.html">All activities <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="game-page">
+    <section class="game-heading" aria-labelledby="page-title">
+      <div class="title-plate">
+        <div class="heading-copy">
+          <p class="eyebrow">Black to move · six positions</p>
+          <h1 id="page-title" class="game-title"><span class="title-cn" lang="zh-Hans">五子棋</span><span class="title-en">Tactics Puzzles</span></h1>
+          <p class="game-intro">Six small positions. Find the move that finishes a line, closes a gate, or opens two roads at once.</p>
+        </div>
+        <figure class="ink-landscape" aria-hidden="true">
+          <span class="landscape-wash"></span>
+          <span class="ridge ridge-back"></span>
+          <span class="ridge ridge-mid"></span>
+          <span class="ridge ridge-front"></span>
+          <span class="landscape-river"></span>
+          <span class="red-seal" lang="zh-Hans">棋</span>
+        </figure>
+      </div>
+    </section>
+
+    <section class="play-layout" aria-label="Five in a Row tactics puzzle">
+      <div class="board-column">
+        <p id="board-status" class="board-status" role="status" aria-live="polite">Loading the puzzle…</p>
+        <div class="board-tools" aria-label="Stone legend">
+          <ul class="stone-legend" aria-label="Stone colours">
+            <li><span class="legend-stone legend-stone-black" aria-hidden="true"></span>Black · to move</li>
+            <li><span class="legend-stone legend-stone-white" aria-hidden="true"></span>White · opponent</li>
+          </ul>
+        </div>
+        <div class="board-surround">
+          <div class="board-coordinates">
+            <div class="column-labels" id="columns" aria-hidden="true"></div>
+            <div class="row-labels" id="rows" aria-hidden="true"></div>
+            <div class="board-stage">
+              <div id="board" class="board-grid" role="grid" aria-label="Tactics puzzle board, 11 rows by 11 columns"></div>
+              <div id="board-marks" class="board-marks" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="game-rail" aria-label="Puzzle controls and guidance">
+        <h2 id="mode-heading">Tactics puzzles</h2>
+        <p id="board-context" class="rail-copy">Choose a position. Black moves first.</p>
+
+        <section id="puzzle-controls" class="puzzle-controls" aria-label="Puzzle controls">
+          <p id="puzzle-level" class="puzzle-level">Level 1 of 6 · Beginner · 5 GIS Points</p>
+          <label for="puzzle-select">Choose an unlocked level</label>
+          <select id="puzzle-select">
+            <option value="finish-the-row">One more stone · Win in one</option>
+          </select>
+          <p id="puzzle-prompt" class="puzzle-prompt">Black to move. Find the strongest move.</p>
+          <p id="puzzle-feedback" class="puzzle-feedback" role="note" aria-live="off"></p>
+          <div class="puzzle-actions">
+            <button id="hint" class="button-secondary" type="button">Show a hint <span aria-hidden="true">?</span></button>
+            <button id="retry-puzzle" class="button-secondary" type="button" hidden>Try again</button>
+            <button id="next-puzzle" class="button-primary" type="button" hidden>Next level <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="points-claim">
+            <a id="claim-points" class="button-primary" href="https://gisfresh.me/five-in-a-row-points.html" target="_blank" rel="noopener" title="Fresh saves each completed level once when you collect points." hidden>Collect GIS Points <span aria-hidden="true">↗</span></a>
+            <p id="points-total" class="points-total" hidden></p>
+            <p class="points-note" title="Fresh saves each completed level once when you collect points.">Fresh saves each completed level once. Solving here alone does not credit points.</p>
+          </div>
+        </section>
+
+        <div class="rail-rule" aria-hidden="true"></div>
+        <p class="rail-rule-note">Place one stone at a time. Five or more in any direction wins.</p>
+        <details class="rules-details">
+          <summary>Rules & keyboard</summary>
+          <div class="rules-body">
+            <p>Connect five or more stones horizontally, vertically, or diagonally.</p>
+            <p>Use the arrow keys to choose an intersection. Press <kbd>Enter</kbd> or <kbd>Space</kbd> to place.</p>
+          </div>
+        </details>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="game-footer">
+    <a href="../../" data-file-href="../../index.html">← Fresh Extracurricular</a>
+    <span class="footer-school">Garden International School <span aria-hidden="true">·</span> Kuala Lumpur</span>
+    <a href="https://gisfresh.me/">Fresh <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>
