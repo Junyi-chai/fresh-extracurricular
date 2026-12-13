@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play five in a row against the computer on an 11 by 11 board.">
+  <meta name="theme-color" content="#f5eee0">
+  <title>五子棋 · Computer | Fresh</title>
+  <link rel="canonical" href="https://junyi-chai.github.io/fresh-extracurricular/five-in-a-row/computer/">
+  <link rel="icon" href="../assets/fresh.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/bodoni-moda-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/noto-serif-sc-title.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../game.css?v=4">
+  <link rel="stylesheet" href="../board.css?v=2">
+  <script defer id="fresh-five-bootstrap" src="../bootstrap.js?v=2"></script>
+</head>
+<body class="five-game" data-mode="computer">
+  <a class="skip" href="#main">Skip to game</a>
+  <header class="site-masthead">
+    <div class="site-nav">
+      <a class="fresh-mark" href="https://gisfresh.me/" aria-label="Fresh homepage"><img src="../assets/fresh-bright.svg" width="28" height="28" alt=""></a>
+      <a class="site-label" href="../" data-file-href="../index.html">五子棋 <span>/</span> Five in a Row</a>
+      <nav class="route-nav" aria-label="Game modes">
+        <a href="./" data-file-href="index.html" data-mode-link="computer" aria-current="page">Computer</a>
+        <a href="../friend/" data-file-href="../friend/index.html" data-mode-link="friend">Friend</a>
+        <a href="../puzzles/" data-file-href="../puzzles/index.html" data-mode-link="puzzles">Puzzles</a>
+      </nav>
+      <a class="back-link" href="../../" data-file-href="../../index.html">All activities <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="game-page">
+    <section class="game-heading" aria-labelledby="page-title">
+      <div class="title-plate">
+        <div class="heading-copy">
+          <p class="eyebrow">Black begins · Computer replies</p>
+          <h1 id="page-title" class="game-title"><span class="title-cn" lang="zh-Hans">五子棋</span><span class="title-en">Computer</span></h1>
+          <p class="game-intro">Build an unbroken line of five or more. Take the centre, watch the open ends, and leave room for the next move.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="play-layout" aria-label="Play five in a row">
+      <div class="board-column">
+        <p id="board-status" class="board-status" role="status" aria-live="polite">Loading the board…</p>
+        <div class="board-tools" aria-label="Stone legend">
+          <ul class="stone-legend" aria-label="Stone colours">
+            <li><span class="legend-stone legend-stone-black" aria-hidden="true"></span>Black · first</li>
+            <li><span class="legend-stone legend-stone-white" aria-hidden="true"></span>White · second</li>
+          </ul>
+        </div>
+        <div class="board-surround">
+          <div class="board-coordinates">
+            <div class="column-labels" id="columns" aria-hidden="true"></div>
+            <div class="row-labels" id="rows" aria-hidden="true"></div>
+            <div class="board-stage">
+              <div id="board" class="board-grid" role="grid" aria-label="Five in a Row board, 11 rows by 11 columns"></div>
+              <div id="board-marks" class="board-marks" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="game-rail" aria-label="Computer game controls">
+        <h2 id="mode-heading">Against the computer</h2>
+        <p id="board-context" class="rail-copy">You play Black. The computer answers in White.</p>
+
+        <div id="difficulty-control" class="rail-control">
+          <label for="difficulty">Computer level</label>
+          <select id="difficulty">
+            <option value="beginner">Beginner</option>
+            <option value="standard" selected>Standard</option>
+            <option value="challenge">Challenge</option>
+          </select>
+        </div>
+
+        <div id="match-controls" class="match-controls">
+          <button id="new-game" class="button-primary" type="button">New game <span aria-hidden="true">↻</span></button>
+          <button id="undo" class="button-secondary" type="button" disabled>Undo move</button>
+        </div>
+
+        <div class="rail-rule" aria-hidden="true"></div>
+        <p class="rail-rule-note">Place one stone at a time. Five or more in any direction wins.</p>
+        <p class="rail-rule-note">Each open end matters. Look one move beyond the line you want to make.</p>
+        <details class="rules-details">
+          <summary>Rules & keyboard</summary>
+          <div class="rules-body">
+            <p>Connect five or more stones horizontally, vertically, or diagonally.</p>
+            <p>Use the arrow keys to choose an intersection. Press <kbd>Enter</kbd> or <kbd>Space</kbd> to place.</p>
+          </div>
+        </details>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="game-footer">
+    <a href="../" data-file-href="../index.html">← Five in a Row</a>
+    <span class="footer-school">Garden International School <span aria-hidden="true">·</span> Kuala Lumpur</span>
+    <a href="https://gisfresh.me/">Fresh <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

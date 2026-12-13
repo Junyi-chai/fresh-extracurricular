@@ -397,6 +397,19 @@
     let pending = null;
     let pendingNavigation = null;
     const cells = /* @__PURE__ */ new Map();
+    const activeStoneAnimations = /* @__PURE__ */ new Set();
+    let motionPreference = null;
+    try {
+      motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)") || null;
+    } catch {
+    }
+    let reducedMotion = Boolean(motionPreference?.matches);
+    const onMotionPreferenceChange = (event) => {
+      reducedMotion = Boolean(event.matches);
+      if (reducedMotion) cancelStoneLandings();
+    };
+    if (motionPreference?.addEventListener) motionPreference.addEventListener("change", onMotionPreferenceChange);
+    else motionPreference?.addListener?.(onMotionPreferenceChange);
     buildBoard();
     populatePuzzleSelect();
     syncDifficulty();
@@ -426,6 +439,7 @@
     });
     el.newGame?.addEventListener("click", () => {
       cancelComputer();
+      cancelStoneLandings();
       const previous = games.get(mode);
       if (mode === "friend" && (previous.winner !== EMPTY || previous.draw)) friendBlackPlayer = other(friendBlackPlayer);
       games.set(mode, createGame());
@@ -446,6 +460,7 @@
         announce("There are no moves to undo.");
         return;
       }
+      cancelStoneLandings();
       if (mode === "friend") {
         games.set(mode, undoMove(game));
       } else {
@@ -507,6 +522,7 @@
     window.addEventListener("pagehide", () => {
       if (pendingNavigation) writeNavigationHandoff(pendingNavigation);
       pendingNavigation = null;
+      cancelStoneLandings();
       cancelComputer();
     });
     window.addEventListener("pageshow", (event) => {
@@ -535,6 +551,13 @@
           button.dataset.stone = "empty";
           button.setAttribute("aria-label", `${letter}${rank}, empty`);
           button.tabIndex = index === focusIndex ? 0 : -1;
+          const shadow = document.createElement("span");
+          shadow.className = "stone-shadow";
+          shadow.setAttribute("aria-hidden", "true");
+          const face = document.createElement("span");
+          face.className = "stone-face";
+          face.setAttribute("aria-hidden", "true");
+          button.append(shadow, face);
           button.addEventListener("click", () => {
             focusIndex = index;
             onIntersection(index);
@@ -591,6 +614,7 @@
       if (!moved) return;
       games.set(mode, moved);
       render();
+      startStoneLanding(index);
       focusCell(index);
       if (moved.winner) announce(mode === "friend" ? `Player ${playerForColor(moved.winner)} (${colorName(moved.winner)}) wins.` : moved.winner === humanColor ? "You win." : "Computer wins.");
       else if (moved.draw) announce("The board is full. Draw.");
@@ -633,10 +657,12 @@
       if (el.hint) el.hint.hidden = true;
       focusIndex = index;
       render();
+      startStoneLanding(index);
       focusCell(index);
       announce(allComplete ? alreadySolved ? `All six levels complete. Level ${puzzle.level} replayed.` : `All six levels complete. Level ${puzzle.level} solved. Collect available GIS Points on Fresh.` : alreadySolved ? `Level ${puzzle.level} replayed. Level ${progress.prefix + 1} of ${puzzles.length} remains unlocked.` : `Level ${puzzle.level} complete. You can collect ${puzzle.reward} GIS Points on Fresh. Level ${progress.prefix + 1} of ${puzzles.length} is now unlocked.`);
     }
     function resetPuzzle() {
+      cancelStoneLandings();
       puzzleGame = puzzleBoard(puzzles[puzzleIndex]);
       puzzleSolved = false;
       hinted = false;
@@ -797,6 +823,7 @@
       if (!moved) return;
       games.set("computer", moved);
       render();
+      startStoneLanding(index, 60);
       if (moved.winner) announce("Computer wins.");
       else if (moved.draw) announce("The board is full. Draw.");
       else announce(`Computer played at ${coordinateOf(index).join("")}. Your turn.`);
@@ -806,6 +833,52 @@
       if (pending.timer !== null) window.clearTimeout(pending.timer);
       pending.worker?.terminate();
       pending = null;
+    }
+    function startStoneLanding(index, delay = 0) {
+      if (reducedMotion) return;
+      const button = cells.get(index);
+      const face = button?.querySelector(".stone-face");
+      const shadow = button?.querySelector(".stone-shadow");
+      if (!face || !shadow || button.dataset.stone === "empty") return;
+      const duration = 200;
+      const faceFrames = [
+        { opacity: 0, transform: "perspective(320px) translateY(-16%) rotateX(13deg) rotateZ(-2deg) scale(.96)" },
+        { opacity: 1, transform: "perspective(320px) translateY(0) rotateX(0deg) rotateZ(0deg) scale(1)" }
+      ];
+      const shadowFrames = [
+        { opacity: 0.16, transform: "translateY(8%) scale(1.15)" },
+        { opacity: 0.72, transform: "translateY(18%) scale(1)" }
+      ];
+      if (typeof face.animate !== "function" || typeof shadow.animate !== "function") return;
+      let faceAnimation = null;
+      try {
+        faceAnimation = face.animate(faceFrames, { duration, delay, easing: "cubic-bezier(.2,.78,.25,1)", fill: "backwards" });
+        trackStoneAnimation(faceAnimation);
+        trackStoneAnimation(shadow.animate(shadowFrames, { duration, delay, easing: "cubic-bezier(.2,.78,.25,1)", fill: "backwards" }));
+      } catch {
+        if (faceAnimation) {
+          try {
+            faceAnimation.cancel();
+          } catch {
+          }
+          activeStoneAnimations.delete(faceAnimation);
+        }
+      }
+    }
+    function trackStoneAnimation(animation) {
+      activeStoneAnimations.add(animation);
+      const clear = () => activeStoneAnimations.delete(animation);
+      animation.onfinish = clear;
+      animation.oncancel = clear;
+    }
+    function cancelStoneLandings() {
+      for (const animation of [...activeStoneAnimations]) {
+        try {
+          animation.cancel();
+        } catch {
+        }
+        activeStoneAnimations.delete(animation);
+      }
     }
     function playerForColor(color) {
       return color === BLACK ? friendBlackPlayer : other(friendBlackPlayer);

@@ -16,7 +16,7 @@
     app.src = new URL('app.local.js', assetBase).href;
   } else {
     app.type = 'module';
-    app.src = new URL('app.mjs', assetBase).href;
+    app.src = new URL('app.mjs?v=2', assetBase).href;
   }
   document.head.append(app);
 })();
