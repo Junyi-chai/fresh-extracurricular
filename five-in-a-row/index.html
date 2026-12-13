@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A quiet game of five in a row. Play the computer, challenge a friend, or solve a puzzle.">
+  <meta id="landing-theme-color" name="theme-color" content="#f5eee0">
+  <title>五子棋 · Five in a Row | Fresh</title>
+  <link rel="icon" href="assets/fresh.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bodoni-moda-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/noto-serif-sc-title.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="landing.css?v=6">
+  <script defer src="landing-mesh.js?v=5"></script>
+  <script defer src="landing-scene.js?v=6"></script>
+  <noscript>
+    <style>
+      .landing-sequence[data-motion="pending"] {
+        --paper-reveal: 1;
+        --opening-glow: 0;
+        --active-foreground: #26382d;
+        background: var(--paper);
+      }
+      .landing-sequence[data-motion="pending"] .landing-stage {
+        background: var(--paper);
+      }
+      .landing-sequence[data-motion="pending"] .landing-copy,
+      .landing-sequence[data-motion="pending"] [data-landing-board-frame],
+      .landing-sequence[data-motion="pending"] .landing-actions {
+        visibility: visible;
+        opacity: 1;
+      }
+    </style>
+  </noscript>
+</head>
+<body>
+  <a class="skip-link" href="#play-choices">Skip to play choices</a>
+  <main id="main" class="landing-sequence" data-landing-sequence data-motion="pending">
+    <div class="landing-stage" data-landing-stage>
+      <header class="landing-masthead">
+        <a class="landing-back" href="../index.html" data-landing-back><span aria-hidden="true">←</span> Back</a>
+        <a class="all-activities" href="../index.html">All activities <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <figure class="landing-art" aria-hidden="true">
+        <canvas data-landing-canvas aria-hidden="true"></canvas>
+      </figure>
+
+      <div class="landing-hero">
+        <section class="landing-copy" aria-labelledby="landing-title">
+          <h1 id="landing-title" class="landing-title">
+            <span class="title-chinese" lang="zh-Hans">五子棋<span class="title-seal" aria-hidden="true">棋</span></span>
+            <span class="title-english">Five in a Row</span>
+          </h1>
+          <p class="landing-intro">Connect five or more stones in a row.</p>
+        </section>
+
+        <div class="landing-board-group">
+          <figure class="landing-board-frame" data-landing-board-frame aria-hidden="true">
+            <img class="landing-still" src="assets/landing-still.webp?v=6"
+              srcset="assets/landing-still-portrait.webp?v=6 384w, assets/landing-still.webp?v=6 960w"
+              sizes="min(540px, calc(100vw - 32px), 56svh)" alt="">
+          </figure>
+
+          <nav id="play-choices" class="landing-actions" aria-label="Choose how to play" tabindex="-1">
+            <a class="play-computer" href="computer/index.html">
+              <span class="mini-board" aria-hidden="true">
+                <i class="mini-stone stone-black cell-44"></i>
+                <i class="mini-stone stone-ivory cell-34"></i>
+              </span>
+              <span class="choice-label">Play Computer</span>
+            </a>
+            <a href="friend/index.html">
+              <span class="mini-board" aria-hidden="true">
+                <i class="mini-stone stone-black cell-44"></i>
+                <i class="mini-stone stone-ivory cell-34"></i>
+                <i class="mini-stone stone-black cell-54"></i>
+                <i class="mini-stone stone-ivory cell-35"></i>
+                <i class="mini-stone stone-black cell-53"></i>
+              </span>
+              <span class="choice-label">Play a Friend</span>
+            </a>
+            <a href="puzzles/index.html">
+              <span class="mini-board puzzle-board" aria-hidden="true">
+                <i class="mini-stone stone-ivory cell-14"></i>
+                <i class="mini-stone stone-black cell-24"></i>
+                <i class="mini-stone stone-black cell-34"></i>
+                <i class="mini-stone stone-black cell-44"></i>
+                <i class="mini-stone stone-black cell-54"></i>
+                <i class="puzzle-target cell-64"></i>
+              </span>
+              <span class="choice-label">Puzzles</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+      <p class="landing-scroll-note">Scroll to lower the stone</p>
+    </div>
+  </main>
+</body>
+</html>

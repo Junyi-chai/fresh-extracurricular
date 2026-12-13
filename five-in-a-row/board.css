@@ -1,0 +1,248 @@
+/* Five in a Row board geometry. All surfaces share the same square stage. */
+.board-coordinates {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  grid-template-rows: 20px minmax(0, 1fr);
+  width: 100%;
+}
+
+.column-labels,
+.row-labels {
+  display: grid;
+  color: var(--muted, #6e6254);
+  font-family: var(--mono, ui-monospace, "SFMono-Regular", Consolas, monospace);
+  font-size: 9px;
+  line-height: 1;
+  user-select: none;
+}
+
+.column-labels {
+  grid-column: 2;
+  grid-row: 1;
+  grid-template-columns: repeat(var(--board-count), minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+}
+
+.row-labels {
+  grid-column: 1;
+  grid-row: 2;
+  grid-template-rows: repeat(var(--board-count), minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
+}
+
+.board-stage {
+  --board-ink: #43372b;
+  --board-grid: var(--board-ink);
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--board-paper, #e9cb94);
+  background-image:
+    linear-gradient(1.4deg, transparent 0 15%, #5b401d09 15.4%, #fff1c213 16.1%, transparent 17.2% 100%),
+    linear-gradient(-1.8deg, transparent 0 43.5%, #5b401d08 44.2%, #fff1c210 45.1%, transparent 46.5% 100%),
+    linear-gradient(.8deg, transparent 0 77%, #5b401d09 77.2%, #fff1c211 78.1%, transparent 79.3% 100%),
+    linear-gradient(103deg, #fff1c30c 0 21%, transparent 46% 76%, #65451f08 100%);
+  box-shadow: inset 0 0 0 1px #43372b, 0 2px 0 #43372b21, 0 7px 11px -9px #43372b55;
+}
+
+.board-grid {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(var(--board-count), minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(var(--board-count), minmax(0, 1fr));
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-row > [role="gridcell"] {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Each track paints the line through its own center. Neighboring segments
+   meet at track edges; first/last segments stop at the outer intersections. */
+.board-row > [role="gridcell"]::before,
+.board-row > [role="gridcell"]::after {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  background: var(--board-grid, #43372b);
+  content: "";
+  pointer-events: none;
+}
+
+.board-row > [role="gridcell"]::before {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - .5px);
+  width: 1px;
+}
+
+.board-row > [role="gridcell"]::after {
+  top: calc(50% - .5px);
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+
+.board-row:first-child > [role="gridcell"]::before { top: 50%; }
+.board-row:last-child > [role="gridcell"]::before { bottom: 50%; }
+.board-row > [role="gridcell"]:first-child::after { left: 50%; }
+.board-row > [role="gridcell"]:last-child::after { right: 50%; }
+
+.intersection {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--board-ink, #43372b);
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.intersection:hover { background: #922f2510; }
+.intersection:active { background: #922f2528; box-shadow: inset 0 0 0 2px #922f257a; }
+.intersection:focus-visible {
+  z-index: 2;
+  border-radius: 3px;
+  outline: 2px solid #922f25;
+  outline-offset: -2px;
+}
+
+.intersection::after {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.stone-shadow,
+.stone-face {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.stone-shadow {
+  top: 67%;
+  left: 22.5%;
+  width: 55%;
+  height: 16%;
+  opacity: .72;
+  transform: translateY(18%) scale(1);
+  background: radial-gradient(ellipse, #34261c55 0 30%, #34261c24 58%, transparent 78%);
+  filter: blur(.35px);
+}
+
+.intersection[data-stone="empty"] .stone-shadow { opacity: 0; }
+
+.stone-face {
+  top: 14.5%;
+  left: 14.5%;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  visibility: hidden;
+  opacity: 0;
+  transform: perspective(320px) rotateX(0deg) rotateZ(0deg) scale(1);
+  border: 1px solid transparent;
+}
+
+.intersection[data-stone="black"] .stone-face {
+  width: 71%;
+  height: 71%;
+  visibility: visible;
+  opacity: 1;
+  border-color: #4a3d30;
+  background: radial-gradient(circle at 33% 25%, #8a725a 0 5%, #514236 19%, #352d25 48%, #211e1b 82%);
+  box-shadow: inset 0 1px 0 #fff0d02b, inset 0 -2px 3px #100e0d65;
+}
+
+.intersection[data-stone="white"] .stone-face {
+  width: 71%;
+  height: 71%;
+  visibility: visible;
+  opacity: 1;
+  border-color: #9a7d4b;
+  background: radial-gradient(circle at 31% 25%, #fffef5 0 9%, #fff5dc 38%, #f0dfb5 73%, #d8bd81 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px #8d6c3940;
+}
+
+/* Presence selectors match the empty-valued dataset flags set by app.mjs. */
+.intersection[data-hint]::after,
+.intersection[data-threat]::after {
+  inset: 4%;
+  border: 2px dashed #922f25;
+  background: #fff2d11c;
+  box-shadow: 0 0 0 1px #fff4dc;
+}
+
+.intersection[data-threat]::after { border-style: dotted; }
+
+.intersection[data-last]::after {
+  inset: 10%;
+  border: 2px solid #922f25;
+  background: transparent;
+  box-shadow: 0 0 0 1px #fff4dc, 0 0 0 3px #4b38241f;
+}
+
+/* Winning emphasis belongs to occupied stones. Empty winning suggestions keep
+   their dashed hint/threat treatment and never get a phantom stone outline. */
+.intersection[data-winning="true"]:not([data-stone="empty"]) .stone-face {
+  outline: 1px solid #922f25;
+  outline-offset: 1px;
+}
+
+.board-marks {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.board-line {
+  position: absolute;
+  z-index: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: #922f25;
+  box-shadow: 0 0 0 2px #fff2d1a6;
+  transform: translateY(-50%) rotate(var(--line-angle, 0rad));
+  transform-origin: left center;
+}
+
+@media (max-width: 520px) {
+  .column-labels,
+  .row-labels { font-size: 8px; }
+}
