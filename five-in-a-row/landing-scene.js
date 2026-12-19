@@ -1,11 +1,14 @@
 (() => {
   const sequences = document.querySelectorAll('[data-landing-sequence]');
   const CONTACT_PROGRESS = 0.72;
+  // Hold the contact frame for ~60px of scroll while the winning line draws;
+  // only then let the camera lift and the paper bloom.
+  const HOLD_END_PROGRESS = 0.75;
   const OVERHEAD_PROGRESS = 0.86;
-  const ORBIT_START_PROGRESS = 0.735;
-  const WIN_REVEAL_START = 0.725;
-  const WIN_REVEAL_END = 0.83;
-  const PAPER_REVEAL_START = 0.75;
+  const ORBIT_START_PROGRESS = HOLD_END_PROGRESS;
+  const WIN_REVEAL_START = CONTACT_PROGRESS;
+  const WIN_REVEAL_END = HOLD_END_PROGRESS;
+  const PAPER_REVEAL_START = HOLD_END_PROGRESS;
   const OVERTURE_FADE_START = 0.035;
   const OVERTURE_FADE_END = 0.18;
   const REPLAY_DURATION = 1400;
@@ -15,8 +18,13 @@
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const mix = (a, b, t) => a + (b - a) * t;
   const BOARD_HALF_EXTENT = window.FiveLandingMesh?.boardHalfExtent ?? 5.65;
-  const CONTACT_CAMERA_DISTANCE = 10.8;
-  const CONTACT_CAMERA_PITCH = 13 * Math.PI / 180;
+  // The touchdown camera is a three-quarter overhead so F6 is fully visible
+  // at contact. The low, grazing angle stays on the descent.
+  const CONTACT_CAMERA_DISTANCE = 17;
+  const CONTACT_CAMERA_ELEVATION = 40 * Math.PI / 180;
+  // Board width (px) produced by this camera at FOV 34 and a 1000px-tall canvas.
+  // Used to frame the board from the viewport rather than from a fixed FOV.
+  const CONTACT_WIDTH_FACTOR = (1458 / 1000) * Math.tan(17 * Math.PI / 180);
   const PUZZLE_REWARDS = {
     'finish-the-row': 5,
     'climb-the-file': 10,
@@ -90,25 +98,6 @@
     };
   }
 
-  // Each shot is an absolute camera and actor pose. There is no accumulated
-  // animation state, so scrolling back to any point reproduces the same frame.
-  function verticalSlope(point, eyeY, eyeZ, pitch) {
-    const eye = [0, eyeY, eyeZ];
-    const target = [0, eyeY - Math.tan(pitch) * eyeZ, 0];
-    const forwardY = target[1] - eye[1];
-    const forwardZ = target[2] - eye[2];
-    const forwardLength = Math.hypot(forwardY, forwardZ) || 1;
-    const fY = forwardY / forwardLength;
-    const fZ = forwardZ / forwardLength;
-    const relativeY = point[1] - eye[1];
-    const relativeZ = point[2] - eye[2];
-    const depth = fY * relativeY + fZ * relativeZ;
-    const projected = depth > 0
-      ? (-fZ * relativeY + fY * relativeZ) / depth
-      : 0;
-    return { depth, projected };
-  }
-
   function mobileOpeningFov(canvasWidth, canvasHeight) {
     // The full-bleed mobile canvas is taller than the old art slot. Preserve
     // the opening stone's former ~83% viewport width as that slot expands.
@@ -118,62 +107,38 @@
     return 2 * Math.atan(canvasHeight / (2 * focalPixels)) * 180 / Math.PI;
   }
 
-  function mobileFarEdgeY(canvasHeight) {
-    const ratio = clamp(0.481 - (canvasHeight - 568) * 0.0000884, 0.44, 0.49);
-    return canvasHeight * ratio;
-  }
-
   function contactShot(mobile, canvasWidth, canvasHeight) {
     const cacheKey = `${mobile ? 'm' : 'd'}:${canvasWidth}x${canvasHeight}`;
     if (cacheKey === cachedContactKey && cachedContactShot) return cachedContactShot;
-    const eyeZ = CONTACT_CAMERA_DISTANCE;
-    const pitch = CONTACT_CAMERA_PITCH;
-    const desiredStoneWidth = mobile
-      ? Math.min(220, canvasWidth * 0.431)
-      : clamp(canvasWidth * (240 / 1440), 220, 260);
-    const farEdgeY = mobile ? mobileFarEdgeY(canvasHeight) : canvasHeight * 0.455;
-    const frontEdgeY = mobile ? canvasHeight - 82 : canvasHeight - 100;
-    const wantedSpan = frontEdgeY - farEdgeY;
-    const farPoint = [0, 0, -BOARD_HALF_EXTENT];
-    const frontPoint = [0, 0, BOARD_HALF_EXTENT];
-    const stonePoint = [0, 0.14, 0];
 
-    function frameAt(eyeY) {
-      const stoneProjection = verticalSlope(stonePoint, eyeY, eyeZ, pitch);
-      const farProjection = verticalSlope(farPoint, eyeY, eyeZ, pitch);
-      const frontProjection = verticalSlope(frontPoint, eyeY, eyeZ, pitch);
-      const focalPixels = desiredStoneWidth * stoneProjection.depth / 0.84;
-      const span = focalPixels * (farProjection.projected - frontProjection.projected);
-      const farDelta = -focalPixels * (farProjection.projected - stoneProjection.projected);
-      return { focalPixels, span, farDelta };
-    }
-
-    // Solve the eye height so the board fills the gap from its far edge to
-    // the front face while keeping the contact stone at the requested width.
-    let lowEyeY = 0.35;
-    let highEyeY = 2.0;
-    for (let i = 0; i < 36; i += 1) {
-      const midEyeY = (lowEyeY + highEyeY) / 2;
-      if (frameAt(midEyeY).span < wantedSpan) lowEyeY = midEyeY;
-      else highEyeY = midEyeY;
-    }
-    const eyeY = (lowEyeY + highEyeY) / 2;
-    const frame = frameAt(eyeY);
-    const fov = 2 * Math.atan(canvasHeight / (2 * frame.focalPixels)) * 180 / Math.PI;
-    const screenY = clamp((farEdgeY - frame.farDelta) / canvasHeight, 0.35, 0.75);
+    // Frame the board from the viewport, not from a fixed lens. Landscape
+    // screens get a near-full-width board; tall phones get a close crop that
+    // still keeps the full D4–H8 diagonal inside the frame.
+    const targetWidth = mobile
+      ? Math.min(canvasWidth * 2.2, canvasHeight * 1.15)
+      : Math.min(canvasWidth * 0.97, canvasHeight * 1.48);
+    const fov = clamp(
+      2 * Math.atan(CONTACT_WIDTH_FACTOR * canvasHeight / Math.max(1, targetWidth)) * 180 / Math.PI,
+      24,
+      62,
+    );
 
     cachedContactKey = cacheKey;
     cachedContactShot = {
       at: LEGACY_CONTACT_PROGRESS,
-      eye: [0, eyeY, eyeZ],
-      target: [0, eyeY - Math.tan(pitch) * eyeZ, 0],
+      eye: [
+        0,
+        Math.sin(CONTACT_CAMERA_ELEVATION) * CONTACT_CAMERA_DISTANCE,
+        Math.cos(CONTACT_CAMERA_ELEVATION) * CONTACT_CAMERA_DISTANCE,
+      ],
+      target: [0, 0, 0],
       fov,
       mobileFov: fov,
       stoneY: 0.14,
       tiltX: 0,
       tiltZ: 0,
-      screenY,
-      mobileScreenY: screenY,
+      screenY: 0.5,
+      mobileScreenY: 0.5,
     };
     return cachedContactShot;
   }
@@ -226,7 +191,14 @@
         break;
       }
     }
-    const phase = right.at === left.at ? 1 : smooth(left.at, right.at, legacyT);
+    const linearPhase = right.at === left.at
+      ? 1
+      : clamp((legacyT - left.at) / (right.at - left.at), 0, 1);
+    // The final approach accelerates into the board like gravity instead of
+    // floating to a stop, so the contact frame can land with real weight.
+    const phase = right === contactPose
+      ? linearPhase * linearPhase
+      : (right.at === left.at ? 1 : smooth(left.at, right.at, legacyT));
     const vector = (key) => left[key].map((value, i) => mix(value, right[key][i], phase));
     const eye = vector('eye');
     const target = vector('target');
